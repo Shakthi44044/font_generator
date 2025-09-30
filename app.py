@@ -72,6 +72,16 @@ def run_pipeline():
     return redirect(url_for('index'))
 
 
+@app.route('/logs')
+def logs():
+    log_path = os.path.join(ROOT, 'pipeline.log')
+    if not os.path.exists(log_path):
+        return render_template('logs.html', content='No logs yet.')
+    with open(log_path, 'r', encoding='utf-8') as f:
+        content = f.read()
+    return render_template('logs.html', content=content)
+
+
 @app.route('/download-font')
 def download_font():
     path = os.path.join(ROOT, 'output_fonts', 'handwriting-processed.ttf')
@@ -81,6 +91,15 @@ def download_font():
         flash('No generated font found. Run the pipeline first.', 'warning')
         return redirect(url_for('index'))
     return send_file(path, as_attachment=True)
+
+
+@app.route('/download-package')
+def download_package():
+    zip_path = os.path.join(ROOT, 'output_fonts', 'handwriting_package.zip')
+    if os.path.exists(zip_path):
+        return send_file(zip_path, as_attachment=True)
+    # fallback to single font if package missing
+    return download_font()
 
 
 if __name__ == '__main__':

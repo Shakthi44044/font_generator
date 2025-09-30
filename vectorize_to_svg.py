@@ -14,10 +14,24 @@ import subprocess
 import tempfile
 from PIL import Image
 
+import argparse
+
 INPUT_DIR = 'preprocessed'
 OUTPUT_DIR = 'vector_glyphs'
 
-os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+def parse_args():
+    p = argparse.ArgumentParser(description='Vectorize PNGs to SVG using potrace')
+    p.add_argument('--input', '-i', default=INPUT_DIR, help='Input directory with PNG files')
+    p.add_argument('--output', '-o', default=OUTPUT_DIR, help='Output directory for SVG files')
+    return p.parse_args()
+
+
+args = None
+
+
+def ensure_dirs(out_dir):
+    os.makedirs(out_dir, exist_ok=True)
 
 
 def find_potrace_cli():
@@ -67,17 +81,22 @@ def write_placeholder_svg(in_png, out_svg):
 
 
 def main():
+    global args
+    args = parse_args()
     potrace_exe = find_potrace_cli()
-    png_files = glob.glob(os.path.join(INPUT_DIR, '*.png'))
+    input_dir = args.input
+    output_dir = args.output
+    ensure_dirs(output_dir)
+    png_files = glob.glob(os.path.join(input_dir, '*.png'))
     if not png_files:
-        print(f'No PNGs found in {INPUT_DIR}.')
+        print(f'No PNGs found in {input_dir}.')
         return
 
     if not potrace_exe:
         print('potrace CLI not found in PATH. Falling back to SVG placeholders.')
         for p in png_files:
             basename = os.path.basename(p)
-            dest = os.path.join(OUTPUT_DIR, basename.replace('.png', '.svg'))
+            dest = os.path.join(output_dir, basename.replace('.png', '.svg'))
             write_placeholder_svg(p, dest)
             print('Wrote placeholder', dest)
         print('To enable true vectorization, install potrace and add it to PATH: http://potrace.sourceforge.net/')
@@ -86,7 +105,7 @@ def main():
     print('Found potrace executable at', potrace_exe)
     for p in png_files:
         basename = os.path.basename(p)
-        out_svg = os.path.join(OUTPUT_DIR, basename.replace('.png', '.svg'))
+        out_svg = os.path.join(output_dir, basename.replace('.png', '.svg'))
         # create temporary PBM
         with tempfile.NamedTemporaryFile(suffix='.pbm', delete=False) as tf:
             pbm_path = tf.name

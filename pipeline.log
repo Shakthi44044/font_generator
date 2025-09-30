@@ -1,0 +1,23 @@
+
+=== Step: Preprocess images ===
+Running: C:\Users\Shakthi\anaconda3\python.exe c:\Users\Shakthi\Documents\GitHub\font_generator\preprocess.py
+Processed A.png -> preprocessed\A.png
+[OK] Preprocess images
+
+=== Step: Vectorize to SVG ===
+Running: C:\Users\Shakthi\anaconda3\python.exe c:\Users\Shakthi\Documents\GitHub\font_generator\vectorize_to_svg.py
+Found potrace executable at C:\WINDOWS\potrace.EXE
+Vectorized preprocessed\A.png -> vector_glyphs\A.svg
+[OK] Vectorize to SVG
+
+=== Step: Build TTF from SVGs ===
+Running: C:\Users\Shakthi\anaconda3\python.exe c:\Users\Shakthi\Documents\GitHub\font_generator\svg_to_ttf.py
+FontForge executable not found. To create a TTF you must install FontForge.
+Windows: https://fontforge.org/en-US/downloads/windows/ (use the installer or MSYS build)
+Alternatively, use Linux subsystem or a package manager to install fontforge.
+[OK] Build TTF from SVGs
+
+=== Step: Post-process TTF ===
+Running: C:\Users\Shakthi\anaconda3\python.exe c:\Users\Shakthi\Documents\GitHub\font_generator\font_postprocess.py
+FontForge not found. Install FontForge to run post-processing.
+[OK] Post-process TTF

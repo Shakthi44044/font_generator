@@ -30,16 +30,30 @@ STEPS = [
 def run_step(name, cmd):
     print(f"\n=== Step: {name} ===")
     print("Running:", ' '.join(cmd))
+    log = open(os.path.join(ROOT, 'pipeline.log'), 'a', encoding='utf-8')
+    log.write(f"\n=== Step: {name} ===\n")
+    log.write("Running: " + ' '.join(cmd) + "\n")
     try:
-        res = subprocess.run(cmd, check=False)
-        rc = res.returncode
+        # stream output to log file
+        proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        for line in proc.stdout:
+            print(line, end='')
+            log.write(line)
+        proc.wait()
+        rc = proc.returncode
         if rc == 0:
             print(f"[OK] {name}")
+            log.write(f"[OK] {name}\n")
         else:
             print(f"[WARN] {name} returned code {rc}")
+            log.write(f"[WARN] {name} returned code {rc}\n")
+        log.close()
         return rc
     except FileNotFoundError as e:
-        print(f"[ERROR] Failed to run {name}: {e}")
+        msg = f"[ERROR] Failed to run {name}: {e}\n"
+        print(msg)
+        log.write(msg)
+        log.close()
         return 127
 
 

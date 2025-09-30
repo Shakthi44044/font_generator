@@ -61,3 +61,20 @@ python font_postprocess.py
 ```
 
 This will create `output_fonts/handwriting-processed.ttf`.
+
+Run in Docker
+-------------
+
+There is a `Dockerfile` that installs `potrace` and `fontforge` and runs the Flask app. To build and run the container:
+
+```powershell
+docker build -t handwriting-font-generator .
+docker run -p 5000:5000 handwriting-font-generator
+```
+
+Browse to http://127.0.0.1:5000 to use the web UI.
+
+View logs
+--------
+
+The pipeline writes `pipeline.log` in the project root. You can view it via the web UI Logs page or open the file directly.
