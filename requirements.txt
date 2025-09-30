@@ -8,3 +8,4 @@ torchvision  # optional, for model training
 # Optional for vectorization (smooth glyphs):
 # potrace Python binding (if available) e.g. `py-potrace` or install potrace binary
 # pip install py-potrace
+Flask>=2.0.0

@@ -11,6 +11,7 @@ import glob
 import shutil
 import subprocess
 import tempfile
+import json
 
 SVG_DIR = 'vector_glyphs'
 OUT_DIR = 'output_fonts'
@@ -36,14 +37,23 @@ def generate_fontforge_script(svg_map, script_path):
     lines.append(f"font.familyname = '{FONT_NAME}'")
     lines.append(f"font.fontname = '{FONT_NAME}'")
     lines.append(f"font.fullname = '{FONT_NAME}'")
+    # set basic metrics (units per em = 1000)
+    lines.append("font.em = 1000")
+    lines.append("font.ascent = 800")
+    lines.append("font.descent = 200")
 
     for codepoint, svg in svg_map:
+        svg_escaped = svg.replace('\\', '\\\\')
         lines.append(f"glyph = font.createChar({codepoint})")
-        lines.append(f"glyph.importOutlines(r'{svg.replace('\\','\\\\')}')")
-        # scale/generate metrics heuristically
+        lines.append(f"glyph.importOutlines(r'{svg_escaped}')")
+        lines.append("glyph.removeOverlap()")
+        lines.append("glyph.correctDirection()")
+        lines.append("# set simple metrics from bounding box with small padding")
+        lines.append("bb = glyph.boundingBox()")
+        lines.append("width = (bb[2] - bb[0]) if bb else 500")
         lines.append("glyph.left_side_bearing = 0")
         lines.append("glyph.right_side_bearing = 0")
-        lines.append("glyph.width = glyph.boundingBox()[2] - glyph.boundingBox()[0]")
+        lines.append("glyph.width = int(width + 50)")
 
     lines.append(f"font.generate(r'{OUT_TTF.replace('\\','\\\\')}')")
     lines.append('font.close()')
@@ -56,13 +66,27 @@ def build_svg_map():
     # Map filenames to unicode codepoints. Filenames should be single characters, e.g. A.svg, a.svg, 1.svg, @.svg
     svg_files = glob.glob(os.path.join(SVG_DIR, '*.svg'))
     svg_map = []
+    # load optional name map
+    name_map_path = os.path.join(os.path.dirname(__file__), 'glyph_name_map.json')
+    name_map = {}
+    if os.path.exists(name_map_path):
+        try:
+            with open(name_map_path, 'r', encoding='utf-8') as f:
+                name_map = json.load(f)
+        except Exception:
+            name_map = {}
     for p in svg_files:
         name = os.path.splitext(os.path.basename(p))[0]
-        if len(name) != 1:
-            print('Skipping', p, '— filename must be a single character to map to a codepoint')
-            continue
-        ch = name
-        codepoint = ord(ch)
+        codepoint = None
+        if len(name) == 1:
+            codepoint = ord(name)
+        else:
+            # try name map
+            if name in name_map:
+                codepoint = int(name_map[name])
+            else:
+                print('Skipping', p, "— filename not a single char and not in glyph_name_map.json")
+                continue
         svg_map.append((codepoint, os.path.abspath(p)))
     return svg_map
 

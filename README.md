@@ -36,3 +36,28 @@ python preprocess.py
 ```
 
 Put your scanned character images in `handwriting_samples/` named like `A.png`, `b.png`, `1.png`, `@.png`. The processed outputs will be created in `preprocessed/`.
+
+SVG -> TTF (FontForge)
+----------------------
+
+Once you have `vector_glyphs/*.svg`, convert them into an installable TTF using FontForge:
+
+1. Install FontForge and ensure `fontforge` (or `fontforge.exe` on Windows) is on your PATH.
+2. Run:
+
+```powershell
+python svg_to_ttf.py
+```
+
+The script maps single-character SVG filenames (e.g., `A.svg`) to Unicode codepoints and generates `output_fonts/handwriting.ttf`.
+
+Post-processing the TTF
+----------------------
+
+After generating `output_fonts/handwriting.ttf`, run postprocessing to improve metrics and add basic kerning:
+
+```powershell
+python font_postprocess.py
+```
+
+This will create `output_fonts/handwriting-processed.ttf`.
