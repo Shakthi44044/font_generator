@@ -2,10 +2,13 @@
 
 This project helps users generate a font from their own handwriting.
 
-What we added in this step:
-- `generate_template.py`: creates a printable PDF template with labeled boxes for each character.
-- `collect_handwriting_samples.py`: guidance for saving photographed/scanned characters into `handwriting_samples/`.
-- `requirements.txt`: Python dependencies for running the template generator and later steps.
+The project contains two workflows:
+
+- **Font generation:** the Flask UI and the preprocessing/vectorization/FontForge pipeline.
+- **Style-transfer experiment:** the optional PyTorch training and inference scripts.
+
+Generated working files are intentionally kept out of version control. The pipeline recreates
+`preprocessed/`, `vector_glyphs/`, `generated/`, and `pipeline.log` when needed.
 
 Quick start
 1. Install dependencies:
@@ -22,8 +25,6 @@ Next steps
 - Preprocess the images (resize, deskew, binarize).
 - Train an image-to-image model (e.g., Pix2Pix) to translate template characters into the user's handwriting style.
 - Generate all font glyphs and package them into a TTF using `fonttools`.
-
-If you want, I can automatically create the preprocessing script next and wire it into the workflow.
 
 Preprocessing
 -------------
@@ -77,4 +78,24 @@ Browse to http://127.0.0.1:5000 to use the web UI.
 View logs
 --------
 
-The pipeline writes `pipeline.log` in the project root. You can view it via the web UI Logs page or open the file directly.
+The pipeline writes `pipeline.log` in the project root. You can view it via the web UI Logs page or open the file directly. The log is a runtime file and is ignored by Git.
+
+Project layout
+--------------
+
+| Path | Purpose |
+| --- | --- |
+| `app.py` | Flask web interface |
+| `build_pipeline.py` | Runs the four font-generation stages |
+| `preprocess.py`, `vectorize_to_svg.py` | Normalize images and create SVG glyphs |
+| `svg_to_ttf.py`, `font_postprocess.py` | Build and improve the TTF |
+| `generate_template.py` | Create the printable handwriting sheet |
+| `train_model.py`, `dataset.py`, `inference.py` | Optional PyTorch workflow |
+| `templates/`, `handwritten/` | Training data |
+| `models/` | Trained model checkpoints |
+| `handwriting_samples/` | User-provided handwriting images |
+| `output_fonts/` | Downloadable font artifacts |
+| `tests/` | Automated tests |
+
+The old `collect_handwriting_samples.py` helper was removed because it only printed the same
+instructions already shown in the web UI and this README.
